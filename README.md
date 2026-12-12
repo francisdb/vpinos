@@ -175,6 +175,7 @@ in four submenus:
      1) VPXConfig (Advanced VPinball Configuration)
      2) VPX Addon Plugins
      3) VR                      (see VR below)
+     4) Capture Media
 3) VPinFE
      1) VPinFE Map Controls
 4) Beta Channel
