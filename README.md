@@ -152,6 +152,7 @@ live session                      installed system
 3) Tools                          3) Tools
 4) Testing                        4) Testing
 5) Install VPinOS                 5) Update VPinOS
+6) Custom                         6) Custom          (only with your own entries)
 q) Quit to shell                  q) Quit to shell
 s) Shutdown                       s) Shutdown
 r) Reboot                         r) Reboot
@@ -207,7 +208,8 @@ controller-mapping mode.
 [saves its settings](#saving-settings-on-the-live-usb)) lets
 you pick a program to launch automatically on boot instead of this menu, e.g.
 VPinFE or the VPX Mini-Frontend for a setup that should go straight to a
-frontend. Quitting that
+frontend, or one of [your own menu entries](#your-own-menu-entries) with
+`BOOT="yes"`. Quitting that
 program (or it exiting for any other reason) always falls back to this menu,
 never a dead end.
 
@@ -248,6 +250,7 @@ internet), and on a live USB it's gone after a reboot.
 ```
 1) VPinFE
 2) VPX Mini-Frontend
+3) ...                 (your own entries with SECTION="frontends")
 ```
 
 "VPX Mini-Frontend" is Visual Pinball's own built-in frontend (what VPinball
@@ -305,6 +308,59 @@ live USB it's gone after a reboot.
 "Reset Saved Settings" appears only on a live USB that
 [saves its settings](#saving-settings-on-the-live-usb). After you confirm,
 it clears everything saved on the stick and reboots.
+
+#### Your own menu entries
+
+You can add your own programs and scripts to the menu. Each entry is a
+small text file in `~/.config/vpinos/menu.d/` (create the folder if it isn't
+there). Updates never touch this folder, so your entries stay. For example,
+a VPX Mini-Frontend that only shows a second table collection:
+
+```
+# ~/.config/vpinos/menu.d/kiki-frontend.conf
+NAME="VPX Mini-Frontend - Kiki"
+HELP="Visual Pinball's table browser with only the Kiki tables."
+COMMAND="/home/vpinos/kiki-tables/kiki-frontend.sh"
+SECTION="frontends"
+BOOT="yes"
+```
+
+| Key | What it does |
+|---|---|
+| `NAME` | The menu label. Required |
+| `HELP` | The help line shown under the menu |
+| `COMMAND` | The full path to the program or script, starting with `/`. It must be executable (`chmod +x`). It runs with no arguments, as the `vpinos` user. Required |
+| `SECTION` | Where it appears: `custom` (the default: a **6) Custom** item on the main menu), `frontends` (after VPX Mini-Frontend) or `tools` (after DOF) |
+| `LAUNCH` | How it runs: `none` (the default) runs it in the console, for commands and scripts. `vpinball` runs it fullscreen like Visual Pinball (for a VPX build, or a script that runs one). `kiosk` runs any other graphical program fullscreen. `windowed` and `x11` give it a window (`x11` for programs that only work under X11) |
+| `BOOT` | `yes` also offers it in Setup/Configuration > VPinOS > Boot on startup |
+
+Write each value in double quotes on one line, with no double quotes inside
+it. The file name (without `.conf`) may only use letters, digits, `.`, `_`
+and `-`. Entries are sorted by `NAME`. The menu comes back when the program
+exits, also when it was started by Boot on startup.
+
+If a script starts a graphical program itself (`LAUNCH="none"`), it has to
+start it through `vpinos-launch` and wait for it, not in the background
+(no `&`, `nohup` or `setsid`):
+
+```sh
+#!/bin/sh
+# kiki-frontend.sh: the VPX Mini-Frontend with only ~/kiki-tables.
+VPX_INI="$HOME/.local/share/kiki/VPinballX.ini"
+mkdir -p "${VPX_INI%/*}"
+cp "$(/usr/libexec/vpinos/vpinos-vpx-prefdir)/VPinballX.ini" "$VPX_INI"
+. /usr/libexec/vpinos/vpinos-ini.sh
+ini_put Frontend TableFolders /home/vpinos/kiki-tables
+/usr/bin/vpinos-launch vpinball /opt/vpinball/VPinballX_BGFX -Ini "$VPX_INI"
+```
+
+Settings you change inside that front end go to its copy of the ini, which
+the script replaces on the next run. Change settings from the normal VPX
+Mini-Frontend instead.
+
+An entry that's missing something is left off the menu. Run
+`/usr/libexec/vpinos/vpinos-custom-menu check` (for example over SSH) to see
+each entry and why one was skipped.
 
 "GPU Driver" picks one of three drivers:
 
