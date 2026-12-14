@@ -309,7 +309,28 @@ live USB it's gone after a reboot.
 [saves its settings](#saving-settings-on-the-live-usb). After you confirm,
 it clears everything saved on the stick and reboots.
 
-#### Your own menu entries
+"GPU Driver" picks one of three drivers:
+
+- **Default**: the open-source drivers (Mesa/NVK on NVIDIA hardware, RADV
+  on AMD, Intel's own driver).
+- **NVIDIA proprietary**: NVIDIA's current driver, for RTX 20/GTX 16 and
+  newer.
+- **NVIDIA legacy**: NVIDIA's 580 driver, for GTX 750 to 10-series and
+  Titan V (Maxwell, Pascal, Volta).
+
+Both NVIDIA drivers are precompiled into the image. A change takes effect
+on the very next launch, live or installed, with no reboot. On NVIDIA cards
+the matching NVIDIA driver is **recommended**: testers report poor pinball
+performance with NVK. NVK/nouveau stays the default because it needs no
+setup. Both NVIDIA drivers need Secure Boot turned off. See
+[NVIDIA video card support](#nvidia-video-card-support).
+
+"VR" streams VPinball to a standalone VR headset. See
+[VR](#vr) below.
+
+"Shutdown" asks for confirmation, then powers the machine off.
+
+## Your own menu entries
 
 You can add your own programs and scripts to the menu. Each entry is a
 small text file in `~/.config/vpinos/menu.d/` (create the folder if it isn't
@@ -361,30 +382,6 @@ Mini-Frontend instead.
 An entry that's missing something is left off the menu. Run
 `/usr/libexec/vpinos/vpinos-custom-menu check` (for example over SSH) to see
 each entry and why one was skipped.
-
-"GPU Driver" picks one of three drivers:
-
-- **Default**: the open-source drivers (Mesa/NVK on NVIDIA hardware, RADV
-  on AMD, Intel's own driver).
-- **NVIDIA proprietary**: NVIDIA's current driver, for RTX 20/GTX 16 and
-  newer.
-- **NVIDIA legacy**: NVIDIA's 580 driver, for GTX 750 to 10-series and
-  Titan V (Maxwell, Pascal, Volta).
-
-Both NVIDIA drivers are precompiled into the image. A change takes effect
-on the very next launch, live or installed, with no reboot. On NVIDIA cards
-the matching NVIDIA driver is **recommended**: testers report poor pinball
-performance with NVK. NVK/nouveau stays the default because it needs no
-setup. Both NVIDIA drivers need Secure Boot turned off. See
-[NVIDIA video card support](#nvidia-video-card-support).
-
-"VR" streams VPinball to a standalone VR headset. See
-[VR](#vr) below.
-
-"Shutdown" asks for confirmation, then powers the machine off.
-
-The menu is a deliberate placeholder to prove out the launch path; booting
-straight into the frontend is still to come.
 
 ## Releases
 
