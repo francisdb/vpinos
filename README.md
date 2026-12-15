@@ -163,7 +163,7 @@ r) Reboot                         r) Reboot
 the menu. See [Updates](#updates).
 
 "Setup/Configuration" groups everything that configures the system rather than runs it,
-in four submenus:
+in three submenus:
 
 ```
 1) VPinOS
@@ -177,10 +177,15 @@ in four submenus:
      2) VPX Addon Plugins
      3) VR                      (see VR below)
      4) Capture Media
+          1) Capture missing media
+          2) Recapture everything
+     5) VPXMedia
+          1) Send table list
+          2) Download media
+          3) Undo last download
+          4) Cabinet profile
 3) VPinFE
      1) VPinFE Map Controls
-4) Beta Channel
-     1) VPinFE 3.0 Beta: off
 ```
 
 "VPinOS Configuration" (`vpinos-config` — was "Monitor Detection" until it
@@ -200,6 +205,39 @@ Wi-Fi-specific despite the common association.
 starts its local server (`127.0.0.1:1111`, this machine only), opens it in a
 windowed Chrome, and stops the server as soon as you close the browser (or
 click its own Quit button).
+
+"Capture Media" records each table's attract mode as frontend media: for
+the Playfield and every other screen set up in `VPinballX.ini`, a video
+(`(Screen) <table>.f4v`) and a still (`(Screen) <table>.webp`) in the table's
+`medias/` folder, at the resolution each screen really runs at. "Capture
+missing media" only makes what a table doesn't have yet (or all of it again
+when its `.vpx` or `.directb2s` changed); "Recapture everything" redoes every
+table. Replaced files are moved to the table's `medias.replaced/` folder,
+never deleted. Exit Game (Esc) stops a run.
+
+"VPXMedia" gets wheels, logos, game info and help, audio, toppers, DMD art
+and loading images from the [VPXMedia](https://media.vpinplay.com) library.
+It needs a free account there. Nothing happens on its own:
+
+1. **Send table list** scans your tables and sends their names and the
+   media they already have (never file paths or file contents), then shows
+   a link. The first time, it asks for your account's username and password
+   (only the account's key is kept, so you log in again only if the key
+   stops working) and for this cabinet's profile name.
+2. Open the link on a phone or PC, check the matches, pick the media and
+   click **Send to cabinet**.
+3. **Download media** shows what it will add and replace, asks, then
+   downloads and checks every file.
+
+Files a download replaces are moved to `.vpxmedia-backup/` in the tables
+folder, never deleted. The last 3 downloads are kept, and **Undo last
+download** puts them back. **Cabinet profile** is the name this cabinet syncs
+under (for example `basement`), so one account can sync several cabinets.
+Give each cabinet its own: two cabinets on one profile replace each other's
+table lists. A reinstalled cabinet can pick its old profile. Both Capture
+Media and VPXMedia cover every table in the folders listed in
+`VPinballX.ini`'s `[Frontend] TableFolders`, or `~/tables` when that isn't
+set.
 
 "VPinFE Map Controls" runs `vpinfe --gamepadtest`, vpinfe's own
 controller-mapping mode.
